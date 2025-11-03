@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>سامانه جامع جستجو سنجه‌های اعتباربخشی(نسخه1)</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0f4f8 0%, #d9e8ff 100%);
+      color: #2d3748;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 16px 0;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1a365d;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #4a5568;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    .contact-info {
+      font-size: 13px;
+      color: #718096;
+      margin-top: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .contact-link {
+      color: #3182ce;
+      text-decoration: none;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .contact-link:hover {
+      color: #2c5282;
+      text-decoration: underline;
+    }
+
+    .telegram-icon {
+      width: 16px;
+      height: 16px;
+      fill: #3182ce;
+    }
+
+    .stats {
+      text-align: center;
+      background: #f7fafc;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #718096;
+      font-weight: 500;
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .search-section {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #searchInput {
+      flex: 1;
+      min-width: 280px;
+      padding: 14px 20px;
+      font-size: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    #searchInput:focus {
+      border-color: #3182ce;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+    }
+
+    #columnSelect {
+      padding: 14px 20px;
+      font-size: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: white;
+      outline: none;
+      cursor: pointer;
+      min-width: 220px;
+      transition: border-color 0.3s;
+    }
+
+    #columnSelect:focus {
+      border-color: #3182ce;
+    }
+
+    .help-section {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .help-toggle {
+      background: #3182ce;
+      color: white;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 11.25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .help-toggle:hover {
+      background: #2c5282;
+    }
+
+    .help-icon {
+      width: 13.5px;
+      height: 13.5px;
+    }
+
+    .help-content {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 8px;
+      width: 320px;
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+      border-right: 4px solid #3182ce;
+      line-height: 1.8;
+      text-align: justify;
+      font-size: 13.5px;
+      color: #2d3748;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+    }
+
+    .help-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-container {
+      position: relative;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 30px;
+      color: #4a5568;
+      font-size: 16px;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+      border: 1px solid #edf2f7;
+    }
+
+    .result-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+
+    .standard {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .measure-number {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 8px;
+    }
+
+    .measure {
+      font-size: 16px;
+      color: #2d3748;
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+
+    .level {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 8px;
+    }
+
+    .safety {
+      display: inline-block;
+      background: #fed7d7;
+      color: #c53030;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .highlight {
+      background-color: #ffeb3b;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 40px 20px;
+      color: #a0aec0;
+      font-size: 18px;
+    }
+
+    /* Popup */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .popup-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .popup-content {
+      background: white;
+      width: 90%;
+      max-width: 700px;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: popIn 0.3s ease forwards;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a365d;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+
+    .sub-measure,
+    .sub-sub-measure {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+
+    .sub-measure {
+      color: #1a202c;
+      font-weight: 600;
+    }
+
+    .sub-sub-measure {
+      color: #4a5568;
+    }
+
+    .back-button {
+      background: #3182ce;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.25s;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .back-button:hover {
+      background: #2c5282;
+    }
+
+    @media (max-width: 768px) {
+      .search-section {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 20px;
+      }
+      
+      #searchInput, #columnSelect {
+        min-width: 100%;
+        font-size: 16px;
+        padding: 16px;
+      }
+      
+      .container {
+        padding: 0 10px;
+      }
+      
+      .result-card {
+        padding: 18px;
+      }
+      
+      .standard {
+        font-size: 16px;
+      }
+      
+      .measure {
+        font-size: 15px;
+      }
+      
+      .contact-info {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .help-content {
+        width: 280px;
+        padding: 12px;
+        font-size: 12.5px;
+      }
+      
+      .help-section {
+        position: relative;
+        margin-bottom: 15px;
+      }
+      
+      .help-toggle {
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 22px;
+      }
+      
+      .subtitle {
+        font-size: 13px;
+      }
+      
+      .search-section {
+        padding: 16px;
+        gap: 12px;
+      }
+      
+      #searchInput, #columnSelect {
+        padding: 14px;
+        font-size: 15px;
+      }
+      
+      .popup-content {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="help-section">
+        <button class="help-toggle" id="helpToggle">
+          <svg class="help-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+          </svg>
+          راهنمای کاربری
+        </button>
+        <div class="help-content" id="helpContent">
+          <strong>راهنمای استفاده از سامانه جستجوی سنجه‌های اعتباربخشی</strong><br><br>
+          برای جستجو در سامانه، کافیست عبارت مورد نظر خود را در کادر جستجو تایپ کنید. سامانه به صورت خودکار و همزمان با تایپ، نتایج مرتبط را نمایش می‌دهد. برای جستجوی دقیق‌تر می‌توانید از فیلتر "ستون مورد نظر" استفاده کنید تا جستجو فقط در بخش‌های خاصی مانند استاندارد، سنجه، زیرسنجه یا سایر فیلدها انجام شود.<br><br>
+          نتایج جستجو به ترتیب شامل: متن استاندارد، شماره سنجه، متن سنجه و سطح سنجه خواهد بود و در صورت وجود سنجه در حوزه ایمنی، با عنوان "ایمنی" مشخص خواهد شد.<br><br>
+          برای مشاهده جزئیات هر سنجه، روی کارت نتیجه کلیک کنید. در پنجره بازشو می‌توانید اطلاعات کامل شامل زیرسنجه و ذیل زیرسنجه را مشاهده کنید. با کلیک روی دکمه "بازگشت" به صفحه نتایج بازمی‌گردید.
+        </div>
+      </div>
+      
+      <h1>سامانه جامع جستجو سنجه‌های اعتباربخشی(نسخه1)</h1>
+      <div class="subtitle">
+        تهیه شده توسط رضا شیخان، کارشناس اعتباربخشی
+        <div class="contact-info">
+          <span>راه ارتباطی: REZASHAYKHAN@YAHOO.COM</span>
+          <a href="https://t.me/Reza_shn1" class="contact-link" target="_blank">
+            <svg class="telegram-icon" viewBox="0 0 24 24">
+              <path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.14.141-.259.259-.374.261l.213-3.053 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.136-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/>
+            </svg>
+            Reza_shn1
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- نمایش تعداد کل سنجه‌ها -->
+    <div class="stats" id="stats">در حال بارگذاری تعداد کل سنجه‌ها...</div>
+
+    <section class="search-section">
+      <input type="text" id="searchInput" placeholder="عبارت مورد نظر خود را جستجو کنید..." autocomplete="off" />
+      <select id="columnSelect">
+        <option value="">همه (استاندارد، سنجه، زیرسنجه، ذیل زیرسنجه)</option>
+        <option value="A">محور</option>
+        <option value="B">زیر محور</option>
+        <option value="C">شماره استاندارد</option>
+        <option value="D">استاندارد</option>
+        <option value="E">سطح سنجه</option>
+        <option value="F">شماره سنجه</option>
+        <option value="G">ایمنی</option>
+        <option value="H">سنجه</option>
+        <option value="I">زیرسنجه</option>
+        <option value="J">ذیل زیر سنجه</option>
+      </select>
+    </section>
+
+    <div class="results-container">
+      <div class="loading" id="loading">در حال بارگذاری داده‌ها...</div>
+      <div class="results" id="results" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup-content">
+      <div class="popup-title">جزئیات</div>
+      <div class="sub-measure" id="popupSubMeasure"></div>
+      <div class="sub-sub-measure" id="popupSubSubMeasure"></div>
+      <button class="back-button" id="backButton">بازگشت</button>
+    </div>
+  </div>
+
+  <script>
+    // پارسر CSV کاملاً استاندارد — RFC 4180 compliant
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentField = '';
+      let inQuotes = false;
+      let i = 0;
+
+      while (i < csvText.length) {
+        const char = csvText[i];
+
+        if (char === '"') {
+          // بررسی اینکه آیا "" است (escape)
+          if (inQuotes && csvText[i + 1] === '"') {
+            currentField += '"';
+            i += 2;
+            continue;
+          } else {
+            inQuotes = !inQuotes;
+            i++;
+            continue;
+          }
+        }
+
+        if (char === ',' && !inQuotes) {
+          currentRow.push(currentField);
+          currentField = '';
+          i++;
+          continue;
+        }
+
+        if (char === '\r') {
+          i++;
+          continue; // نادیده گرفتن \r (در سیستم‌های ویندوز)
+        }
+
+        if (char === '\n' && !inQuotes) {
+          currentRow.push(currentField);
+          if (currentRow.length === 10) {
+            rows.push({
+              A: currentRow[0],
+              B: currentRow[1],
+              C: currentRow[2],
+              D: currentRow[3],
+              E: currentRow[4],
+              F: currentRow[5],
+              G: currentRow[6],
+              H: currentRow[7],
+              I: currentRow[8],
+              J: currentRow[9]
+            });
+          } else if (currentRow.length > 10) {
+            console.warn('ردیف با بیش از 10 ستون شناسایی شد:', currentRow);
+          }
+          currentRow = [];
+          currentField = '';
+          i++;
+          continue;
+        }
+
+        currentField += char;
+        i++;
+      }
+
+      // پردازش آخرین ردیف (اگر فایل با \n تمام نشده باشد)
+      if (currentField !== '' || currentRow.length > 0) {
+        currentRow.push(currentField);
+        if (currentRow.length === 10) {
+          rows.push({
+            A: currentRow[0],
+            B: currentRow[1],
+            C: currentRow[2],
+            D: currentRow[3],
+            E: currentRow[4],
+            F: currentRow[5],
+            G: currentRow[6],
+            H: currentRow[7],
+            I: currentRow[8],
+            J: currentRow[9]
+          });
+        }
+      }
+
+      return rows;
+    }
+
+    function escapeHtml(text) {
+      if (typeof text !== 'string') return '';
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // تابع برای هایلایت کردن متن
+    function highlightText(text, query) {
+      if (!query.trim()) return escapeHtml(text);
+      
+      const escapedText = escapeHtml(text);
+      const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      
+      return escapedText.replace(regex, '<span class="highlight">$1</span>');
+    }
+
+    const defaultSearchColumns = ['D', 'H', 'I', 'J'];
+    let allData = [];
+
+    async function loadData() {
+      const sheetUrl = 'https://docs.google.com/spreadsheets/d/1SkBijD-wJ9xzqr-JOzZuhGOTlawg9F5Q/export?format=csv';
+      const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(sheetUrl)}`;
+
+      try {
+        const response = await fetch(proxyUrl);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const csvText = await response.text();
+
+        // حذف BOM (اگر وجود داشت)
+        const cleanedCsv = csvText.startsWith('\ufeff') ? csvText.slice(1) : csvText;
+
+        allData = parseCSV(cleanedCsv);
+
+        // نمایش آمار
+        document.getElementById('stats').textContent = `تعداد کل سنجه‌ها: ${allData.length} ردیف`;
+
+        // نمایش نتایج
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('results').style.display = 'block';
+
+        console.log(`✅ بارگذاری موفق: ${allData.length} ردیف`);
+      } catch (err) {
+        console.error('❌ خطا در بارگذاری یا پردازش داده:', err);
+        document.getElementById('stats').textContent = 'خطا در بارگذاری داده‌ها';
+        document.getElementById('loading').textContent = 'خطا در بارگذاری داده‌ها. لطفاً صفحه را دوباره بارگذاری کنید.';
+      }
+    }
+
+    function performSearch() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const selectedColumn = document.getElementById('columnSelect').value;
+      const resultsContainer = document.getElementById('results');
+      resultsContainer.innerHTML = '';
+
+      if (!query) return;
+
+      let filtered = [];
+
+      if (selectedColumn) {
+        filtered = allData.filter(row =>
+          row[selectedColumn]?.toString().toLowerCase().includes(query)
+        );
+      } else {
+        filtered = allData.filter(row =>
+          defaultSearchColumns.some(col => 
+            row[col]?.toString().toLowerCase().includes(query)
+          )
+        );
+      }
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = `<div class="no-results">نتیجه‌ای یافت نشد.</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'result-card';
+        
+        // استفاده از تابع highlightText برای هایلایت کردن متن
+        const highlightedStandard = highlightText(item.D, query);
+        const highlightedMeasure = highlightText(item.H, query);
+        
+        card.innerHTML = `
+          <div class="standard">${highlightedStandard}</div>
+          <div class="measure-number">${escapeHtml(item.F)}</div>
+          <div class="measure">${highlightedMeasure}</div>
+          <div class="level">${escapeHtml(item.E)}</div>
+          ${item.G ? '<div class="safety">ایمنی</div>' : ''}
+        `;
+        card.addEventListener('click', () => showPopup(item, query));
+        resultsContainer.appendChild(card);
+      });
+    }
+
+    function showPopup(item, query) {
+      // هایلایت کردن متن در پنجره پاپ‌آپ
+      const highlightedSubMeasure = highlightText(item.I || 'اطلاعاتی موجود نیست', query);
+      const highlightedSubSubMeasure = highlightText(item.J || '', query);
+      
+      document.getElementById('popupSubMeasure').innerHTML = highlightedSubMeasure;
+      document.getElementById('popupSubSubMeasure').innerHTML = highlightedSubSubMeasure;
+      document.getElementById('popupOverlay').classList.add('active');
+    }
+
+    // Event Listeners
+    document.getElementById('backButton').addEventListener('click', () => {
+      document.getElementById('popupOverlay').classList.remove('active');
+    });
+
+    document.getElementById('helpToggle').addEventListener('click', () => {
+      document.getElementById('helpContent').classList.toggle('active');
+    });
+
+    // بستن راهنما با کلیک خارج از آن
+    document.addEventListener('click', (e) => {
+      const helpContent = document.getElementById('helpContent');
+      const helpToggle = document.getElementById('helpToggle');
+      
+      if (helpContent.classList.contains('active') && 
+          !helpContent.contains(e.target) && 
+          !helpToggle.contains(e.target)) {
+        helpContent.classList.remove('active');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      const searchInput = document.getElementById('searchInput');
+      const columnSelect = document.getElementById('columnSelect');
+
+      searchInput.addEventListener('input', performSearch);
+      columnSelect.addEventListener('change', performSearch);
+    });
+  </script>
+</body>
+</html>
